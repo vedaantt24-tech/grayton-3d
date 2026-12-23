@@ -1,0 +1,12 @@
+blender/
+renders_test/
+renders/raw/
+renders/_frames_*/
+renders/_batch_start
+renders/_log.txt
+grayton_scripts.zip
+*.blend
+*.blend1
+*.ipynb
+serve.py
+__pycache__/

@@ -1,0 +1,17 @@
+{
+  "cleanUrls": false,
+  "headers": [
+    {
+      "source": "/renders/(.*)\\.(jpg|jpeg|png|webp|mp4)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=86400, immutable" }
+      ]
+    },
+    {
+      "source": "/plans/(.*)\\.svg",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=86400" }
+      ]
+    }
+  ]
+}

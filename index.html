@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:," />
+  <title>Grayton — Four towers. One bloom.</title>
+  <meta name="description" content="Grayton — a 3-acre luxury residence of four twisting towers. Choose your floor, open your home, walk every room." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">
+  { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  } }
+  </script>
+</head>
+<body>
+  <div id="stage">
+    <img id="imgA" class="still" alt="" draggable="false" />
+    <img id="imgB" class="still" alt="" draggable="false" />
+    <canvas id="orbitCanvas"></canvas>
+    <video id="clip" muted playsinline preload="auto"></video>
+    <canvas id="pickCanvas"></canvas>
+    <div id="pins"></div>
+  </div>
+  <div class="vignette"></div>
+
+  <header class="top">
+    <a class="brand" href="#" onclick="location.reload();return false;">
+      <span class="mark"></span>
+      <span><b>GRAYTON</b><small>Four towers · One bloom</small></span>
+    </a>
+    <nav>
+      <button data-go="hero">Overview</button>
+      <button data-go="aerial">Masterplan</button>
+      <button data-go="residence">Residence</button>
+      <button data-go="amenities">Amenities</button>
+      <button data-go="walk">Walk the grounds</button>
+    </nav>
+    <div class="right">
+      <div id="tod" role="group" aria-label="Time of day">
+        <button data-t="day">Day</button>
+        <button data-t="golden" class="on">Golden hour</button>
+        <button data-t="night">Night</button>
+      </div>
+      <button class="cta" id="bookBtn">Book a viewing</button>
+    </div>
+  </header>
+
+  <section id="hero">
+    <div class="eyebrow">3 acres · Wings A · B · C · D · The Halo</div>
+    <h1>See it<br /><em>before it's built.</em></h1>
+    <p>Four twisting petal towers bloom around a private garden — a lagoon pool, a clubhouse pavilion, and a glass sky-ring forty metres above the trees.</p>
+    <div class="row">
+      <button class="cta" data-go="aerial">Explore the masterplan</button>
+      <button class="ghost" data-go="residence">Open a residence</button>
+    </div>
+    <div class="hoverhint"><span class="dot"></span>Hover any tower to choose your floor</div>
+  </section>
+
+  <aside id="panel"></aside>
+  <button id="panelOpen" class="ghost">‹ Details</button>
+  <div id="caption"></div>
+  <div id="strip"></div>
+  <button id="roofBtn" class="ghost">Lift the roof</button>
+  <div id="dragHint"><span class="ring"></span>Drag to rotate</div>
+  <div id="tip"></div>
+
+  <section id="panoWrap">
+    <canvas id="pano"></canvas>
+    <div id="panoSpots"></div>
+    <div id="panoTitle"></div>
+    <div id="panoRooms"></div>
+    <div id="panoTabs"><button data-tour="home">The residence</button><button data-tour="grounds">The grounds</button></div>
+    <canvas id="panoMap" width="300" height="220" title="Click a point to jump there"></canvas>
+    <div id="panoHelp">Drag to look around · scroll to zoom · click a gold marker to walk</div>
+    <button id="panoClose" class="ghost">← Exit 360°</button>
+  </section>
+
+  <div id="modal">
+    <div class="sheet">
+      <button class="x" data-close aria-label="Close">×</button>
+      <form id="bkForm">
+        <div class="eyebrow">Private viewing</div>
+        <h2>Book a viewing</h2>
+        <label>Full name<input name="name" required autocomplete="name" /></label>
+        <div class="two">
+          <label>Phone<input name="phone" required inputmode="tel" autocomplete="tel" /></label>
+          <label>Email<input name="email" type="email" autocomplete="email" /></label>
+        </div>
+        <div class="two">
+          <label>Residence / wing<input id="bkUnit" name="unit" placeholder="e.g. C-1601" /></label>
+          <label>Preferred date<input name="date" type="date" /></label>
+        </div>
+        <label>Configuration
+          <select name="config"><option>3 BHK Sky Residence</option><option>4 BHK Grand Residence</option><option>2.5 BHK Lagoon Suite</option><option>Duplex Penthouse</option></select>
+        </label>
+        <button class="cta wide" type="submit">Request viewing</button>
+        <p class="muted small">Demo form — saved only in this browser until a CRM or email service is connected.</p>
+      </form>
+      <div id="bkDone" hidden>
+        <div class="eyebrow">Thank you</div>
+        <h2>Your viewing request is noted.</h2>
+        <p class="muted">A Grayton relationship manager would call you within 24 hours.</p>
+        <button class="ghost wide" data-close>Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="loader">
+    <div class="mark big"></div>
+    <div class="word">GRAYTON</div>
+    <div class="bar"><i></i></div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
