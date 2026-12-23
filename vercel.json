@@ -1,16 +1,34 @@
 {
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "https://grayton.pages.dev/",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "destination": "https://grayton.pages.dev/:path*",
+      "permanent": true
+    }
+  ],
   "cleanUrls": false,
   "headers": [
     {
       "source": "/renders/(.*)\\.(jpg|jpeg|png|webp|mp4)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=86400, immutable" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, immutable"
+        }
       ]
     },
     {
       "source": "/plans/(.*)\\.svg",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=86400" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400"
+        }
       ]
     }
   ]

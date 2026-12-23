@@ -43,3 +43,10 @@ The tower geometry rules (petal shape, twist per floor, floor heights, wing angl
 - Renders on an RTX 4050 laptop: ~45 s per 1920×1080 still, a few minutes per 4096×2048 panorama, ~5 min per 3-second clip.
 - The booking form only saves to the browser until a CRM or email service is connected.
 - All prices, availability and unit data are placeholders generated in `js/data.js`.
+
+## Publish
+The site is at https://grayton.pages.dev (Cloudflare Pages, free). To publish changes, run this in the project folder:
+```powershell
+node deploy.mjs
+```
+On a new computer, run `npx wrangler@4 login` first. The old Vercel address only redirects here, so keep that project.

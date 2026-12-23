@@ -10,3 +10,5 @@ grayton_scripts.zip
 *.ipynb
 serve.py
 __pycache__/
+
+deploy.mjs
