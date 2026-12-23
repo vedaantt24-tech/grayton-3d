@@ -1,11 +1,14 @@
 // Drag-to-spin viewer: a ring of photoreal Blender frames around a vertical axis.
-// Frames stream in nearest-first, decode off the main thread, and draw on rAF for smooth 60fps spinning.
+// Mobile-aware: uses half-stride (every 2nd frame) on touch devices & smaller decode batches
+// so exterior spinning stays silky-smooth at 60fps without blowing up mobile VRAM.
+const IS_MOBILE = typeof matchMedia === 'function' && matchMedia('(max-width: 980px), (pointer: coarse)').matches;
+
 export class OrbitView {
   constructor(canvas) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d', { alpha: false });
     this.ctx.imageSmoothingEnabled = true;
-    this.ctx.imageSmoothingQuality = 'high';
+    this.ctx.imageSmoothingQuality = IS_MOBILE ? 'medium' : 'high';
     this.frames = [];
     this.n = 0;
     this.f = 0;           // current (fractional during spins) frame
@@ -17,10 +20,19 @@ export class OrbitView {
     this._ch = 0;
   }
 
+  _disposeFrames() {
+    for (const entry of this.frames) {
+      if (entry && entry.img && typeof entry.img.close === 'function') {
+        try { entry.img.close(); } catch {}
+      }
+    }
+  }
+
   async show(kind, time, n, startFrame = 0) {
     const key = `${kind}_${time}`;
     this.kind = kind;
     if (key !== this.key) {
+      this._disposeFrames();
       this.key = key; this.n = n;
       this.frames = new Array(n).fill(null);
       this.base = `renders/orbit_${kind}_${time}/`;
@@ -62,15 +74,20 @@ export class OrbitView {
     return entry.ready;
   }
 
-  stream(from) { // nearest-first, 6 at a time
+  stream(from) { // nearest-first; mobile loads every 2nd frame in small batches to stay fast & light
+    const step = IS_MOBILE && this.n >= 36 ? 2 : 1;
+    const batchSize = IS_MOBILE ? 2 : 3;
     const order = [];
-    for (let d = 1; d <= this.n / 2; d++) order.push(from + d, from - d);
+    for (let d = step; d <= this.n / 2; d += step) order.push(from + d, from - d);
     const key = this.key;
     let k = 0;
     const next = () => {
       if (key !== this.key || k >= order.length) return;
-      const batch = order.slice(k, k + 6); k += 6;
-      Promise.all(batch.map((i) => this.loadFrame(i))).then(next);
+      const batch = order.slice(k, k + batchSize); k += batchSize;
+      Promise.all(batch.map((i) => this.loadFrame(i))).then(() => {
+        if (typeof requestIdleCallback === 'function') requestIdleCallback(next, { timeout: 120 });
+        else setTimeout(next, 16);
+      });
     };
     next();
   }
@@ -104,13 +121,13 @@ export class OrbitView {
 
   draw() {
     const c = this.canvas;
-    const w = c.clientWidth, h = c.clientHeight, dpr = Math.min(devicePixelRatio, 1.5);
+    const w = c.clientWidth, h = c.clientHeight, dpr = Math.min(devicePixelRatio || 1, IS_MOBILE ? 1 : 1.25);
     const rw = Math.round(w * dpr), rh = Math.round(h * dpr);
     if (rw !== this._cw || rh !== this._ch) {
       c.width = rw; c.height = rh;
       this._cw = rw; this._ch = rh;
       this.ctx.imageSmoothingEnabled = true;
-      this.ctx.imageSmoothingQuality = 'high';
+      this.ctx.imageSmoothingQuality = IS_MOBILE ? 'medium' : 'high';
     }
     const k = this.nearestLoaded(this.index());
     if (k < 0) return;

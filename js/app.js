@@ -108,7 +108,7 @@ async function enterOrbit(kind, keepFrame = false) {
   orbitOn = kind;
   orbit.onFrame = () => {
     const cam = currentCam();
-    if (cam && pick) {
+    if (cam && pick && !(drag && drag.moved > 4)) {
       const r = stage.getBoundingClientRect();
       pick.highlight(state.sel, state.hover, false);
       pick.setCamera(cam, r.width, r.height);
@@ -153,8 +153,17 @@ stage.addEventListener('pointermove', (e) => {
 const endDrag = () => {
   if (!drag) return;
   stage.classList.remove('dragging');
-  if (drag.moved > 4 && Math.abs(drag.v) > 0.004) orbit.coast(drag.v); else if (drag.moved > 4) orbit.setFrame(Math.round(orbit.f), true);
-  setTimeout(() => { drag = null; }, 0);
+  const moved = drag.moved > 4;
+  if (moved && Math.abs(drag.v) > 0.004) orbit.coast(drag.v);
+  else if (moved) orbit.setFrame(Math.round(orbit.f), true);
+  setTimeout(() => {
+    drag = null;
+    if (moved && pick && orbitOn) {
+      const cam = currentCam();
+      const r = stage.getBoundingClientRect();
+      if (cam) { pick.highlight(state.sel, state.hover, false); pick.setCamera(cam, r.width, r.height); }
+    }
+  }, 0);
 };
 stage.addEventListener('pointerup', endDrag);
 stage.addEventListener('pointercancel', endDrag);

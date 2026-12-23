@@ -46,8 +46,9 @@ function lineLoop(pts, y) {
 
 export class PickLayer {
   constructor(canvas) {
-    this.renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    const isMobile = typeof matchMedia === 'function' && matchMedia('(max-width: 980px), (pointer: coarse)').matches;
+    this.renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: !isMobile, powerPreference: 'high-performance' });
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, isMobile ? 1 : 1.25));
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(40, 16 / 9, 1, 5000);
     this.ray = new THREE.Raycaster();
